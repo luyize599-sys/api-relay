@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: api-relay
+    env: python
+    region: singapore
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn api_manager:app --bind 0.0.0.0:$PORT --workers 1 --timeout 120
+    runtime: python-3.13
+    envVars:
+      - key: ADMIN_TOKEN
+        sync: false
+      - key: UPSTREAM_URL
+        sync: false
+      - key: UPSTREAM_KEY
+        sync: false
+      - key: UPSTREAM_MODEL
+        sync: false
