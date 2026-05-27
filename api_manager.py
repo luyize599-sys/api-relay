@@ -347,10 +347,11 @@ def cli():
 
     args = parser.parse_args()
 
-    if args.cmd == "start":
+    if args.cmd == "start" or args.cmd is None:
+        port = int(os.environ.get("PORT", 5000))
         print_banner()
-        print("启动中转服务...")
-        app.run(host="0.0.0.0", port=5000, debug=False)
+        print(f"启动中转服务于 0.0.0.0:{port} ...")
+        app.run(host="0.0.0.0", port=port, debug=False)
 
     elif args.cmd == "create":
         admin_url = f"http://localhost:{args.port}/admin/keys"
@@ -455,7 +456,11 @@ def cli():
             print(f"  [ERR] 服务未启动，请先运行: python api_manager.py start")
 
     else:
-        parser.print_help()
+        # unknown subcommand → fallback to start
+        port = int(os.environ.get("PORT", 5000))
+        print_banner()
+        print(f"启动中转服务于 0.0.0.0:{port} ...")
+        app.run(host="0.0.0.0", port=port, debug=False)
 
 
 # ============================================================
