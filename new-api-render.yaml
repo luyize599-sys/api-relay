@@ -1,0 +1,35 @@
+# ============================================================
+#  New-API 部署蓝图 (Render Blueprint)
+#  使用方法: 在 Render Dashboard 点 New → PostgreSQL + Web Service
+#  或直接把这个文件放到 GitHub 仓库根目录，Render 自动识别
+# ============================================================
+
+services:
+  # ---- PostgreSQL 数据库 ----
+  - type: pserv
+    name: new-api-db
+    plan: free       # Render 免费 PostgreSQL (90天试用)
+    database: newapi
+    ipAllowList: []  # 仅内网访问
+
+  # ---- New-API 主服务 ----
+  - type: web
+    name: new-api-panel
+    env: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile.new-api
+    envVars:
+      - key: SQL_DSN
+        fromDatabase:
+          name: new-api-db
+          property: connectionString
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: TZ
+        value: Asia/Shanghai
+      # ---- 以下可选 ----
+      - key: ERROR_LOG_ENABLED
+        value: "true"
+      - key: GIN_MODE
+        value: "release"
